@@ -199,4 +199,71 @@ router.post("/logout", (req, res) => {
   });
 });
 
+// ONE-TIME ADMIN ACCOUNT SETUP
+router.post("/setup-admin", async (req, res) => {
+  try {
+    const setupKey = req.headers["x-admin-setup-key"];
+
+    if (
+      !process.env.ADMIN_SETUP_KEY ||
+      !setupKey ||
+      setupKey !== process.env.ADMIN_SETUP_KEY
+    ) {
+      return res.status(403).json({
+        message: "Unauthorized admin setup.",
+      });
+    }
+
+    const existingAdmin = await User.findOne({
+      role: "admin",
+    });
+
+    if (existingAdmin) {
+      return res.status(409).json({
+        message: "Admin account already exists.",
+      });
+    }
+
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password || password.length < 12) {
+      return res.status(400).json({
+        message: "Valid details and a password of at least 12 characters are required.",
+      });
+    }
+
+    const existingUser = await User.findOne({
+      email: email.trim().toLowerCase(),
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: "This email is already registered.",
+      });
+    }
+
+    const admin = await User.create({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+      role: "admin",
+    });
+
+    return res.status(201).json({
+      message: "Administrator created successfully.",
+      admin: {
+        name: admin.name,
+        email: admin.email,
+        role: admin.role,
+      },
+    });
+  } catch (error) {
+    console.error("Admin setup error:", error);
+
+    return res.status(500).json({
+      message: "Admin setup failed.",
+    });
+  }
+});
+
 module.exports = router;
