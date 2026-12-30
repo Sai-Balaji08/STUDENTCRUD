@@ -5,10 +5,11 @@
       "root": "frontend/"
     },
     "backend": {
-      "root": "backend/",
-      "entrypoint": "server.js",
-      "framework": "express"
-    }
+  "root": "backend/",
+  "entrypoint": "server.js",
+  "framework": "express",
+  "installCommand": "npm install"
+}
   },
   "rewrites": [
     {
