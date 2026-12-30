@@ -11,6 +11,13 @@ const loginLimiter = rateLimit({
   limit: 10,
   message: { message: "Too many login attempts. Try again later." },
 });
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: {
+    message: "Too many registration attempts. Try again later.",
+  },
+});
 
 // Generate authentication cookie
 const createToken = (user) => {
@@ -33,7 +40,7 @@ const cookieOptions = {
 };
 
 // USER REGISTRATION
-router.post("/register", async (req, res) => {
+router.post("/register", registerLimiter, async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
