@@ -21,7 +21,26 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Database Connection
-connectDB();
+let dbConnectionPromise;
+
+app.use(async (req, res, next) => {
+  try {
+    if (!dbConnectionPromise) {
+      dbConnectionPromise = connectDB();
+    }
+
+    await dbConnectionPromise;
+    next();
+  } catch (error) {
+    dbConnectionPromise = null;
+
+    console.error("Database unavailable:", error.message);
+
+    res.status(503).json({
+      message: "Database temporarily unavailable. Please try again."
+    });
+  }
+});
 
 // Default Route
 app.get("/", (req, res) => {
